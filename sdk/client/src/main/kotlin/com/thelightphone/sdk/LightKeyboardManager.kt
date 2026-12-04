@@ -6,23 +6,19 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.thelightphone.lp3Keyboard.ui.KeyboardOptions
+import com.thelightphone.lp3Keyboard.ui.parseEmojiString
+import com.thelightphone.lp3Keyboard.ui.viewmodel.defaultEmojis
 import com.thelightphone.sdk.shared.LightServiceMethod
 import com.thelightphone.sdk.shared.error
 import com.thelightphone.sdk.shared.getOrNull
+import com.thelightphone.sdk.ui.defaultKeyboardOptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 private const val TAG = "LightKeyboardManager"
-
-data class KeyboardOptions(
-    val emojis: List<String> = emptyList(),
-    val displayReturn: Boolean = true,
-    val displayVoice: Boolean = true,
-    val enableKeyAnimation: Boolean = true,
-    val swipeEnabled: Boolean = false,
-)
 
 suspend fun refreshKeyboardOptions(): KeyboardOptions? {
     val result =
@@ -40,19 +36,23 @@ suspend fun refreshKeyboardOptions(): KeyboardOptions? {
         }
 
     return KeyboardOptions(
-        emojis = emptyList(),
+        emojis = parseEmojiString(result.emojisAsString) ?: defaultEmojis,
+        // not using currently - may want to move into LayoutOptions in Lp3Keyboard source
         displayReturn = true,
-        displayVoice = result.displayVoice ?: true,
-        enableKeyAnimation = result.enableKeyAnimation ?: true,
-        swipeEnabled = result.swipeEnabled == true,
+        displayVoice = result.displayVoice,
+        enableKeyAnimation = result.enableKeyAnimation,
+        swipeEnabled = result.swipeEnabled == true // nullable
     )
 }
 
-private var cachedOptions = KeyboardOptions()
+private var cachedOptions = defaultKeyboardOptions()
 
 @Composable
 fun rememberKeyboardOptions(
-    initialOptions: KeyboardOptions = cachedOptions
+    initialOptions: KeyboardOptions = cachedOptions,
+    // temporarily force opt-in for dictation key.
+    // We don't support it in LP3 keyboard as of 0.0.19
+    allowDictationKey: Boolean = false
 ): StateFlow<KeyboardOptions> {
     val flow = remember { MutableStateFlow(initialOptions) }
     val scope = rememberCoroutineScope()
@@ -61,10 +61,12 @@ fun rememberKeyboardOptions(
     SideEffect {
         refreshJob.value?.cancel()
         refreshJob.value = scope.launch {
-            refreshKeyboardOptions()?.let {
-                cachedOptions = it
-                flow.value = it
-            }
+            refreshKeyboardOptions()
+                ?.let { it.copy(displayVoice = it.displayVoice && allowDictationKey) }
+                ?.let {
+                    cachedOptions = it
+                    flow.value = it
+                }
         }
     }
     return flow

@@ -17,7 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-// LightDeviceKeys removed: use raw key codes
+import com.thelightphone.lp3Keyboard.ui.LightDeviceKeys
 import com.thelightphone.sdk.shared.LightServiceMethod
 import com.thelightphone.sdk.ui.LightIcon
 import com.thelightphone.sdk.ui.LightIcons
@@ -39,9 +39,9 @@ class EmulatorDeviceKeyHandler(private val audioManager: LightAudioManager) {
 
     fun onDeviceKeyEventRequest(request: LightServiceMethod.DeviceKeyEvent.Request): AudioModal? {
         if (request.action != ACTION_DOWN) return null
-        return when (request.keyCode) {
-            -6 -> audioManager.stepUp()  // KEYCODE_VOLUME_UP
-            -7 -> audioManager.stepDown()  // KEYCODE_VOLUME_DOWN
+        return when (LightDeviceKeys.mapping[request.keyCode]) {
+            LightDeviceKeys.VolumeUp -> audioManager.stepUp()
+            LightDeviceKeys.VolumeDown -> audioManager.stepDown()
             else -> {
                 Log.d(TAG, "Unhandled keyCode: ${request.keyCode}")
                 null
