@@ -15,7 +15,6 @@ android {
         targetSdk = rootProject.ext["targetSdk"] as Int
 
         manifestPlaceholders["sdkVersion"] = property("sdkVersion") as String
-        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -66,5 +65,4 @@ dependencies {
     implementation(libs.ktor.serialization.json)
     implementation(libs.kotlinx.datetime)
     testImplementation(libs.kotlin.test)
-    implementation("androidx.multidex:multidex:2.0.1")
 }

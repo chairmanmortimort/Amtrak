@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body

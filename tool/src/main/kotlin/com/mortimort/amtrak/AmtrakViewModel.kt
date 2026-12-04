@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey

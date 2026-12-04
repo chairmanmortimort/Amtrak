@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

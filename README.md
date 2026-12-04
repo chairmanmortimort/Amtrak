@@ -21,8 +21,8 @@ A calm, text-first transit app for the Light Phone III built with the Light SDK.
 
 Download the prebuilt APK from the [GitHub Releases](https://github.com/chairmanmortimort/amtrak/releases) page and sideload it with `adb install` or your file manager.
 
-- `Amtrak-1.0.0-release.apk` — minified, `arm64-v8a` only
-- `Amtrak-1.0.0-debug.apk` — for testing
+- `Amtrak-1.0.1-release.apk` — minified, `arm64-v8a` only
+- `Amtrak-1.0.1-debug.apk` — for testing
 
 ## API
 

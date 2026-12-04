@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -15,20 +14,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.flow.MutableStateFlow
-import com.thelightphone.sdk.ui.defaultKeyboardOptions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextField
-import com.thelightphone.sdk.ui.LightTextInputEditor
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
@@ -49,15 +46,27 @@ class SearchScreen(
     override fun createViewModel(): AmtrakViewModel =
         AmtrakViewModel(lightContext.dataStore)
 
+    private fun searchWithKeyboard(initial: String) {
+        editText(
+            title = "Search",
+            text = initial,
+            singleLine = true,
+            submitLabel = "SEARCH",
+            submitIcon = LightIcons.SEARCH,
+            onResult = { result ->
+                if (result is LightTextEditResult.Submitted) {
+                    viewModel.search(result.text.trim())
+                }
+            },
+        )
+    }
+
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
         val state by viewModel.searchState.collectAsState()
         val errorModal by viewModel.errorModal.collectAsState()
         val currentQuery = (state as? AmtrakViewModel.SearchState.Results)?.query ?: ""
-        val textFieldState = rememberTextFieldState(currentQuery)
-        var editing by remember { mutableStateOf(false) }
-        var editorKey by remember { mutableStateOf(0) }
 
         LightTheme(colors = themeColors) {
             Box(
@@ -65,25 +74,7 @@ class SearchScreen(
                     .fillMaxSize()
                     .background(LightThemeTokens.colors.background),
             ) {
-                if (editing) {
-                    LightTextInputEditor(
-                        title = "Search",
-                        state = textFieldState,
-                        keyboardOptionsFlow = remember { MutableStateFlow(defaultKeyboardOptions()) },
-                        singleLine = true,
-                        editorKey = editorKey,
-                        onSubmit = { result: CharSequence ->
-                            editing = false
-                            editorKey++
-                            viewModel.search(result.toString())
-                        },
-                        onBack = { editing = false },
-                        submitIcon = LightIcons.SEARCH,
-                        showBackButton = true,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
                         LightTopBar(
                             leftButton = LightBarButton.LightIcon(
                                 icon = LightIcons.BACK,
@@ -98,7 +89,7 @@ class SearchScreen(
                             label = "Search",
                             value = (state as? AmtrakViewModel.SearchState.Results)?.query ?: "",
                             placeholder = "Tap to search train",
-                            onClick = { editing = true },
+                            onClick = { searchWithKeyboard(currentQuery) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 1f.gridUnitsAsDp()),
@@ -225,12 +216,11 @@ class SearchScreen(
                                 ),
                                 LightBarButton.LightIcon(
                                     icon = LightIcons.SEARCH,
-                                    onClick = { editing = true },
+                                    onClick = { searchWithKeyboard(currentQuery) },
                                 ),
                             ),
                         )
                     }
-                }
             }
             errorModal?.let { message ->
                 LightFullscreenModal(

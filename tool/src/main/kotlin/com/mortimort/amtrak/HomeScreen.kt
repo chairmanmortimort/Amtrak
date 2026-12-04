@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

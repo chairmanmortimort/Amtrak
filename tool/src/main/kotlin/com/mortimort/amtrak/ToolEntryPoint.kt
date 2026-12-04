@@ -1,4 +1,4 @@
-package com.thelightphone.amtrak
+package com.mortimort.amtrak
 
 import android.util.Log
 import com.thelightphone.sdk.EntryPoint
